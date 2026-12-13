@@ -1,13 +1,86 @@
-const titleTxt = "Gửi lùn. Nhỏ bạn gần thân của tôi!";
-const contentTxt="Chúc mừng sinh nhật LÙN.\n🌸 Chúc tuổi mới của Lùn có thật nhiều ngày vui, nhiều món ngon và thêm vài điều bất ngờ dễ thương. Bé lười biếng nhớ dành hôm nay để ăn bánh, chụp vài tấm ảnh xinh và tận hưởng ngày của mình nha! 🎂💛 💐\nHehe boy kỹ thuật 💗";
+const CFG = window.BIRTHDAY_CONFIG || {};
+const titleTxt = CFG.LETTER_TITLE ?? "Gửi Mimi. Nhỏ bạn gần thân của tôi!";
+const contentTxt = CFG.LETTER_CONTENT ?? "Chúc mừng sinh nhật MIMI.\n🌸 Chúc tuổi mới của Mimi có thật nhiều ngày vui, nhiều món ngon và thêm vài điều bất ngờ dễ thương. Nhớ dành hôm nay để ăn bánh, chụp vài tấm ảnh xinh và tận hưởng ngày của mình nha! 🎂💛 💐\nHehe boy kỹ thuật 💗";
 
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const $ = s => document.querySelector(s);
-const greeting=$('#greeting'), story=$('#story'), game=$('#game'), inside=$('#inside'), openBtn=$('#open'), storyBackBtn=$('#storyBack'), toCakeBtn=$('#toCake'), backBtn=$('#back'), envelope=$('#envelope');
+const greeting=$('#greeting'), story=$('#story'), game=$('#game'), inside=$('#inside'), openBtn=$('#open'), storyBackBtn=$('#storyBack'), backBtn=$('#back'), envelope=$('#envelope');
 const letterForm=$('.wrapperLetterForm'), closeBtn=letterForm.querySelector('.close-letter');
 const h2El=letterForm.querySelector('.textLetter h2'), pEl=letterForm.querySelector('.contentLetter');
 const audio=$('#bgMusic'), musicBtn=$('#music');
 let switching=false, typingTimer=null, partyTimers=[], musicMuted=false, current=greeting;
+
+// Áp dụng cấu hình từ config.js lên HTML
+(function applyConfig(){
+  if(CFG.PAGE_TITLE) document.title=CFG.PAGE_TITLE;
+  const setHeading=el=>{
+    if(!el||(!CFG.MAIN_TITLE_PREFIX&&!CFG.MAIN_TITLE_NAME)) return;
+    el.textContent='';
+    el.append(document.createTextNode(CFG.MAIN_TITLE_PREFIX??'Chúc mừng sinh nhật, '));
+    const em=document.createElement('em'); em.textContent=CFG.MAIN_TITLE_NAME??'Thảo Nguyên!';
+    el.append(em);
+  };
+  setHeading($('#wish'));
+  setHeading($('#party-title'));
+
+  if(Array.isArray(CFG.TREE_TAGS)){
+    const [t1,t2]=CFG.TREE_TAGS;
+    if(t1){
+      const el=$('.scene .tag.first'); if(el) el.textContent=t1;
+      const mini=$('.st-tree .mini-tag.m1'); if(mini) mini.textContent=t1;
+    }
+    if(t2){
+      const el=$('.scene .tag.second'); if(el) el.textContent=t2;
+      const mini=$('.st-tree .mini-tag.m2'); if(mini) mini.textContent=t2;
+    }
+  }
+
+  const imgs=Object.keys(CFG)
+    .filter(k=>/^IMAGE_\d+$/.test(k))
+    .sort((a,b)=>Number(a.slice(6))-Number(b.slice(6)))
+    .map(k=>CFG[k])
+    .filter(Boolean);
+  if(imgs.length){
+    const fpWrap=document.querySelector('.float-photos');
+    const gridWrap=document.querySelector('.photo-grid');
+    if(fpWrap){
+      fpWrap.textContent='';
+      imgs.forEach((src,i)=>{
+        const img=document.createElement('img');
+        img.className=`fp fp${i+1}`; img.src=src; img.alt='';
+        fpWrap.appendChild(img);
+      });
+    }
+    if(gridWrap){
+      gridWrap.textContent='';
+      imgs.forEach((src,i)=>{
+        const fig=document.createElement('figure'); fig.className='photo';
+        const img=document.createElement('img');
+        img.src=src; img.alt=`Ảnh kỷ niệm ${i+1}`; img.decoding='async';
+        fig.appendChild(img);
+        gridWrap.appendChild(fig);
+      });
+    }
+  }
+
+  if(CFG.MUSIC_FILE&&audio){
+    const srcEl=audio.querySelector('source');
+    if(srcEl&&srcEl.getAttribute('src')!==CFG.MUSIC_FILE){
+      srcEl.src=CFG.MUSIC_FILE;
+      audio.load();
+    }
+  }
+
+  if(Array.isArray(CFG.STORY_CAPTIONS)){
+    document.querySelectorAll('#story .panels .panel figcaption').forEach((fc,i)=>{
+      if(CFG.STORY_CAPTIONS[i]!=null) fc.textContent=CFG.STORY_CAPTIONS[i];
+    });
+  }
+
+  if(typeof CFG.GAME_DURATION==='number'){
+    const gt=$('#gameTime'); if(gt) gt.textContent=String(CFG.GAME_DURATION);
+  }
+})();
 
 // music
 function setMusicUI(on){musicBtn.setAttribute('aria-pressed',String(on));musicBtn.textContent=on?'♪ Nhạc: bật':'♪ Bật nhạc';}
@@ -38,7 +111,7 @@ document.addEventListener('keydown',e=>{ if(!isLetterOpen()) return; if(e.key===
 // party sequence (Chặng 4: thổi nến xong thư mới bay lên)
 let micStream=null, micCtx=null, micRaf=0, fxRaf=0, candlesDone=false;
 const flames=Array.from(inside.querySelectorAll('.cake-wrap .flame'));
-const candleControls=$('#candleControls'), micBtn=$('#micBtn'), candleStatus=$('#candleStatus'), skipCandlesBtn=$('#skipCandles'), fxCanvas=$('#fxCanvas');
+const candleControls=$('#candleControls'), micBtn=$('#micBtn'), candleStatus=$('#candleStatus'), fxCanvas=$('#fxCanvas');
 
 function stopMic(){
   cancelAnimationFrame(micRaf); micRaf=0;
@@ -86,7 +159,6 @@ async function goTo(to,focusEl){
 }
 openBtn.addEventListener('click',()=>goTo(story,$('#storyNext')));
 storyBackBtn.addEventListener('click',()=>goTo(greeting,openBtn));
-toCakeBtn.addEventListener('click',()=>goTo(inside,backBtn));
 backBtn.addEventListener('click',()=>goTo(story,$('#storyNext')));
 motion.addEventListener('change',()=>{ if(current===inside&&candlesDone){ inside.classList.add('is-live','is-ready'); envelope.classList.add('flown'); } if(isLetterOpen()) funcTimeoutLetter(); });
 
@@ -283,13 +355,13 @@ function playTone(freqs,dur=0.25,vol=0.08){
 }
 
 // ===== CHẶNG 1: Easter egg trên cây thông =====
-const starWishes=[
-  'Chúc Hồng Hạ tuổi mới luôn rạng rỡ như ngôi sao trên đỉnh cây thông! 🌟',
-  'Chúc Lùn một ngày sinh nhật thật ấm áp, ăn thật ngon và cười thật tươi! 🎂',
-  'Mong mọi điều ước nhỏ xinh của Bé lười biếng đều sớm thành hiện thực ✨',
+const starWishes = Array.isArray(CFG.STAR_WISHES) && CFG.STAR_WISHES.length ? CFG.STAR_WISHES : [
+  'Chúc Thảo Nguyên tuổi mới luôn rạng rỡ như ngôi sao trên đỉnh cây thông! 🌟',
+  'Chúc Mimi một ngày sinh nhật thật ấm áp, ăn thật ngon và cười thật tươi! 🎂',
+  'Mong mọi điều ước nhỏ xinh của bạn đều sớm thành hiện thực ✨',
   'Chúc bạn luôn bình an, được yêu thương thật nhiều trong mùa Noel này 🎄',
   'Tuổi mới thêm nhiều chuyến đi vui, nhiều kỷ niệm đẹp không quên 📸',
-  'Chúc Hồng Hạ lúc nào cũng giữ được nét đáng yêu và vô tư thế này nhé 💛',
+  'Chúc Thảo Nguyên lúc nào cũng giữ được nét đáng yêu và vô tư thế này nhé 💛',
   'Đông lạnh nhưng chúc lòng bạn lúc nào cũng ấm áp như tách cacao nóng ☕',
   'Chúc mọi deadline đều nhẹ nhàng đi qua, để bạn tha hồ ngủ nướng 🐾',
   'Thêm một tuổi mới, chúc bạn luôn khỏe mạnh và gặp thật nhiều may mắn! 🍀'
@@ -308,10 +380,9 @@ if(starHit&&starWish){
   });
 }
 
-const tagReplies={
-  first:'Hồng Hạ ơi, có người nhớ bạn lắm đó! 💌',
-  second:'Lùn kìa! Nhỏ mà có võ nha 🐾',
-  third:'Bé lười biếng hôm nay được phép ngủ nướng cả ngày~ 😴'
+const tagReplies = CFG.TAG_REPLIES || {
+  first:'Thảo Nguyên ơi, có người nhớ bạn lắm đó! 💌',
+  second:'Mimi kìa! Nhỏ mà có võ nha 🐾'
 };
 const peekCat=$('.peek-cat'), peekBubble=$('.peek-bubble');
 let peekTimer=0;
@@ -323,7 +394,7 @@ greeting.querySelectorAll('.tag').forEach(tag=>{
       tag.classList.add('is-shaking');
       setTimeout(()=>tag.classList.remove('is-shaking'),520);
     }
-    const key=tag.classList.contains('first')?'first':tag.classList.contains('second')?'second':'third';
+    const key=tag.classList.contains('first')?'first':'second';
     if(peekCat&&peekBubble){
       peekBubble.textContent=tagReplies[key];
       peekCat.hidden=false;
@@ -368,7 +439,7 @@ function showStoryPanel(idx){
   storyIdx=Math.max(0,Math.min(storyPanels.length-1,idx));
   storyPanels.forEach((p,i)=>p.classList.toggle('is-active',i===storyIdx));
   if(storyStepEl) storyStepEl.textContent=String(storyIdx+1);
-  if(storyPrevBtn) storyPrevBtn.hidden=storyIdx===0;
+  if(storyPrevBtn) storyPrevBtn.disabled=storyIdx===0;
   const isLast=storyIdx===storyPanels.length-1;
   if(storyNextBtn) storyNextBtn.hidden=isLast;
   if(toGameBtn) toGameBtn.hidden=!isLast;
@@ -395,17 +466,17 @@ if(storyNextBtn) storyNextBtn.addEventListener('click',()=>{
   if(storyTyping){ finishStoryCaption(); return; }
   showStoryPanel(storyIdx+1);
 });
-if(toGameBtn) toGameBtn.addEventListener('click',()=>goTo(game,$('#gameSkip')));
+if(toGameBtn) toGameBtn.addEventListener('click',()=>goTo(game,$('#gameBack')));
 
 // ===== CHẶNG 3: Mini game "Hứng sao ước" =====
-const gameBackBtn=$('#gameBack'), gameSkipBtn=$('#gameSkip'), gameToCakeBtn=$('#gameToCake');
+const gameBackBtn=$('#gameBack'), gameToCakeBtn=$('#gameToCake');
 const starCanvas=$('#starCanvas'), starScoreEl=$('#starScore'), gameTimeEl=$('#gameTime');
 const gameWishEl=$('#gameWish'), gameDoneEl=$('#gameDone'), gameSummaryEl=$('#gameSummary');
-const gameWishes=[
-  '✨ 5 sao: Chúc Hồng Hạ luôn vui vẻ và gặp thật nhiều điều dễ thương!',
-  '🌟 10 sao: Chúc Lùn tuổi mới ăn ngon ngủ kỹ, lúc nào cũng tràn đầy năng lượng!',
-  '💫 15 sao: Chúc Bé lười biếng luôn được cưng chiều và bình an mỗi ngày!',
-  '🎄 20 sao: Giáng sinh an lành & sinh nhật thật đáng nhớ nhé Hồng Hạ!'
+const gameWishes = Array.isArray(CFG.GAME_WISHES) && CFG.GAME_WISHES.length ? CFG.GAME_WISHES : [
+  '✨ 5 sao: Chúc Thảo Nguyên luôn vui vẻ và gặp thật nhiều điều dễ thương!',
+  '🌟 10 sao: Chúc Mimi tuổi mới ăn ngon ngủ kỹ, lúc nào cũng tràn đầy năng lượng!',
+  '💫 15 sao: Chúc bạn luôn được cưng chiều và bình an mỗi ngày!',
+  '🎄 20 sao: Giáng sinh an lành & sinh nhật thật đáng nhớ nhé Thảo Nguyên!'
 ];
 let gameRaf=0, gameTimerId=0, gameState=null;
 
@@ -449,9 +520,10 @@ function startGame(){
   stopGame();
   if(!starCanvas) return;
   const ctx=starCanvas.getContext('2d');
-  gameState={catX:360,score:0,time:30,stars:[],sparkles:[],lastSpawn:0,lastTs:0,ended:false,keys:{left:false,right:false}};
+  const gameDuration = typeof CFG.GAME_DURATION === 'number' ? CFG.GAME_DURATION : 15;
+  gameState={catX:360,score:0,time:gameDuration,stars:[],sparkles:[],lastSpawn:0,lastTs:0,ended:false,keys:{left:false,right:false}};
   if(starScoreEl) starScoreEl.textContent='0';
-  if(gameTimeEl) gameTimeEl.textContent='30';
+  if(gameTimeEl) gameTimeEl.textContent=String(gameDuration);
   if(gameWishEl) gameWishEl.hidden=true;
   if(gameDoneEl) gameDoneEl.hidden=true;
 
@@ -551,7 +623,6 @@ document.addEventListener('keyup',e=>{
   if(e.key==='ArrowRight') gameState.keys.right=false;
 });
 if(gameBackBtn) gameBackBtn.addEventListener('click',()=>goTo(story,$('#storyNext')));
-if(gameSkipBtn) gameSkipBtn.addEventListener('click',()=>goTo(inside,backBtn));
 if(gameToCakeBtn) gameToCakeBtn.addEventListener('click',()=>goTo(inside,backBtn));
 
 // ===== CHẶNG 4: Thổi nến (micro + chạm) & Pháo hoa/Confetti =====
@@ -624,12 +695,6 @@ flames.forEach(f=>{
   f.addEventListener('click',()=>extinguishCandle(f));
   f.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); extinguishCandle(f); } });
 });
-if(skipCandlesBtn){
-  skipCandlesBtn.addEventListener('click',()=>{
-    flames.forEach(f=>{ if(!f.classList.contains('is-out')){ f.classList.add('is-out'); spawnSmoke(f); } });
-    celebrateAndFlyLetter();
-  });
-}
 if(micBtn){
   micBtn.addEventListener('click',async()=>{
     if(micStream){ stopMic(); return; }

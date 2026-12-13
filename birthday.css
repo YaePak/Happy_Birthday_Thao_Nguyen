@@ -183,11 +183,10 @@ img.st{height:auto}
 .bow .bell{animation:ring 2.8s ease-in-out calc(var(--pd,0s) + 1.8s) infinite}
 @keyframes ring{0%,40%,100%{transform:rotate(0)}8%{transform:rotate(-22deg)}16%{transform:rotate(18deg)}24%{transform:rotate(-12deg)}32%{transform:rotate(7deg)}}
 .panel figcaption{margin:12px 6px 2px;font:600 clamp(18px,1.9vw,22px)/1.35 'Dancing Script','Times New Roman',serif;color:#7a3530;animation:fadeUp .5s ease-out calc(var(--pd,0s) + 1.4s) both}
-.story-nav{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:34px auto 6px}
-#storyBack{background:#fffaf0;border:2px solid #c6a775;color:#315641;border-radius:8px;padding:10px 20px;font-size:17px}
-#toCake{padding:11px 28px;background:#204b38;color:#fff2d8;border:3px double #d5bd86;border-radius:8px;box-shadow:0 3px 0 #173629;font-size:18px}
-#toCake:hover{background:#316248}
-@media(max-width:720px){.story-nav{position:sticky;bottom:10px;z-index:5;background:#fbf2dcf0;padding:10px;border-radius:12px;box-shadow:0 4px 14px #6b4a2033;margin-top:24px}}
+.story-bar{display:flex;justify-content:flex-start;align-items:center}
+.story-nav{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:12px;max-width:520px;margin:28px auto 6px}
+#storyBack{background:transparent;border:0;color:#315641;padding:10px}
+@media(max-width:720px){.story-nav{position:sticky;bottom:10px;z-index:5;background:#fbf2dcf0;padding:10px;border-radius:12px;box-shadow:0 4px 14px #6b4a2033;margin-top:20px;gap:10px}}
 
 /* Màn hình 2: Bánh kem, lá thư bay lên và góc kỷ niệm */
 #inside{overflow:hidden}
@@ -216,20 +215,20 @@ img.st{height:auto}
 .party.is-ready .hint{opacity:1}
 .float-photos{position:absolute;inset:0;pointer-events:none;z-index:0}
 .fp{position:absolute;top:100%;width:clamp(58px,11vw,120px);height:auto;border:5px solid #fffdf6;border-bottom-width:14px;box-shadow:0 6px 14px #6b4a2033;opacity:0}
-.fp1{left:4%}.fp2{right:5%}.fp3{left:17%}
+.fp1{left:4%}.fp2{right:5%}.fp3{left:17%}.fp4{right:17%}.fp5{left:9%}.fp6{right:11%}
 .party.is-live .fp{animation:rise 11s ease-in-out infinite}
-.party.is-live .fp2{animation-delay:3.6s}.party.is-live .fp3{animation-delay:7.2s}
+.party.is-live .fp2{animation-delay:1.8s}.party.is-live .fp3{animation-delay:3.6s}.party.is-live .fp4{animation-delay:5.4s}.party.is-live .fp5{animation-delay:7.2s}.party.is-live .fp6{animation-delay:9s}
 @keyframes rise{0%{top:100%;opacity:0;transform:rotate(-8deg)}12%{opacity:1}50%{transform:rotate(6deg) translateX(14px)}85%{opacity:1}100%{top:-35%;opacity:0;transform:rotate(-4deg) translateX(-8px)}}
 .memories{max-width:980px;margin:clamp(28px,5vw,56px) auto 0;padding:0 4px clamp(64px,8vw,96px)}
 .memories h3{font-weight:normal;font-size:clamp(22px,3vw,32px);color:#204b38;margin:0 0 18px}
 .memories h3::before,.memories h3::after{content:"✦";color:#c49a4c;margin:0 10px;font-size:.6em;vertical-align:middle}
 .photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:clamp(16px,3vw,28px);align-items:start}
 .photo{margin:0;background:#fffdf6;padding:10px 10px 16px;border:1px solid #e3cf9f;box-shadow:0 6px 16px #7a572320;transform:rotate(var(--tilt,0deg))}
-.photo:nth-child(1){--tilt:-1.6deg}.photo:nth-child(2){--tilt:1.2deg}.photo:nth-child(3){--tilt:-.8deg}
+.photo:nth-child(1){--tilt:-1.6deg}.photo:nth-child(2){--tilt:1.2deg}.photo:nth-child(3){--tilt:-.8deg}.photo:nth-child(4){--tilt:1.4deg}.photo:nth-child(5){--tilt:-1.1deg}.photo:nth-child(6){--tilt:.9deg}
 .photo img{display:block;width:100%;height:auto;border-radius:2px}
 .paw{position:absolute;left:5%;bottom:0;width:clamp(44px,7vw,74px);transform:translateY(60%);animation:peek 4s ease-in-out infinite;pointer-events:none}
 @keyframes peek{0%,55%,100%{transform:translateY(60%)}70%,85%{transform:translateY(12%)}}
-@media(max-width:600px){.balloon{left:3%;top:2%}.fp3{left:auto;right:20%}}
+@media(max-width:600px){.balloon{left:3%;top:2%}.fp3{left:auto;right:20%}.fp4{right:4%}.fp5{left:5%}.fp6{right:16%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.float-photos,.snow,.fx-canvas{display:none}}
 
 /* ===== CHẶNG 1: Easter egg trên cây thông ===== */
@@ -252,8 +251,12 @@ img.st{height:auto}
 /* ===== CHẶNG 2: Truyện 6 khung, chạm để sang khung tiếp ===== */
 .story-progress{margin:10px 0 0;font-size:15px;color:#5a4632}
 .panels.is-guided{display:flex;justify-content:center;max-width:520px;margin:18px auto 0}
-.panels.is-guided .panel{display:none;cursor:pointer;touch-action:manipulation}
-.panels.is-guided .panel.is-active{display:block;animation:stickOn .45s cubic-bezier(.3,1.4,.5,1) both}
+.panels.is-guided .panel{display:none;cursor:pointer;touch-action:manipulation;--pd:0s}
+.panels.is-guided .panel.is-active{display:block;animation:stickOn .32s cubic-bezier(.3,1.4,.5,1) both}
+.panels.is-guided .st{animation:stickOn .35s cubic-bezier(.3,1.5,.5,1) calc(.08s + var(--i,0) * .07s) both}
+.panels.is-guided .look-up .head,.panels.is-guided .bow .head{animation-delay:.45s}
+.panels.is-guided .bow .bell{animation-delay:.8s}
+.panels.is-guided .p1 .st-cat .art{animation-delay:.55s}
 .panels.is-guided .panel figcaption{animation:none;min-height:2.7em}
 .p4{--rot:1.1deg}.p5{--rot:-1.2deg}.p6{--rot:.8deg}
 .p4 .panel-art{background:radial-gradient(circle at 76% 24%,#fff8d8 0 13%,#f9e9b6 14%,transparent 16%),radial-gradient(circle at 20% 22%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 42% 14%,#fff 0 1.5px,transparent 2px),radial-gradient(circle at 58% 30%,#fff 0 1.2px,transparent 2px),linear-gradient(#1f3e31 0 78%,#2c5241 78%)}
@@ -269,10 +272,9 @@ img.st{height:auto}
 .p6 .st-house{left:14%;bottom:14%;width:46%}
 .p6 .st-cat{left:58%;bottom:12%;width:18%}
 .p6 .st-env{left:50%;bottom:24%;width:14%;--rot:-12deg}
-.skip-btn{background:#fffaf0;border:2px solid #c6a775;color:#7a3530;border-radius:8px;padding:9px 18px;font-size:16px}
-.skip-btn:hover{background:#f7ebd0}
-#storyPrev,#storyNext,#toGame{padding:10px 20px;border-radius:8px;font-size:17px}
+#storyPrev,#storyNext,#toGame{width:100%;padding:10px 10px;border-radius:8px;font-size:clamp(14px,3.8vw,17px);white-space:nowrap;text-align:center}
 #storyPrev{background:#fffaf0;border:2px solid #c6a775;color:#315641}
+#storyPrev:disabled{opacity:.45;cursor:default}
 #storyNext,#toGame{background:#204b38;color:#fff2d8;border:3px double #d5bd86;box-shadow:0 3px 0 #173629}
 #storyNext:hover,#toGame:hover{background:#316248}
 
